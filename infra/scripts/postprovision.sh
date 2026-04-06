@@ -46,7 +46,7 @@ cat <<EOF > ./local.settings.json
     "IsEncrypted": "false",
     "Values": {
         "AzureWebJobsStorage": "UseDevelopmentStorage=true",
-        "FUNCTIONS_WORKER_RUNTIME": "node",
+        "FUNCTIONS_WORKER_RUNTIME": "java",
         "EventHubConnection__fullyQualifiedNamespace": "$eventHubsNamespace",
         "INPUT_EVENTHUB_NAME": "$inputEventHubName",
         "OUTPUT_EVENTHUB_NAME": "$outputEventHubName"

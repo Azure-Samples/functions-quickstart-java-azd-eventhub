@@ -1,30 +1,30 @@
 <!--
 ---
-name: Azure Functions JavaScript Event Hubs Trigger using Azure Developer CLI
-description: This repository contains an Azure Functions Event Hubs trigger quickstart written in JavaScript and deployed to Azure Functions Flex Consumption using the Azure Developer CLI (azd). The sample uses Event Hub trigger and output bindings to process and route messages between Event Hubs.
+name: Azure Functions Java Event Hubs Trigger using Azure Developer CLI
+description: This repository contains an Azure Functions Event Hubs trigger quickstart written in Java and deployed to Azure Functions Flex Consumption using the Azure Developer CLI (azd). The sample uses Event Hub trigger and output bindings to process and route messages between Event Hubs.
 page_type: sample
 products:
 - azure-functions
 - azure-event-hubs
 - azure
 - entra-id
-urlFragment: functions-quickstart-javascript-azd-eventhub
+urlFragment: functions-quickstart-java-azd-eventhub
 languages:
-- javascript
+- java
 - bicep
 - azdeveloper
 ---
 -->
 
-# Azure Functions Event Hubs - JavaScript
+# Azure Functions Event Hubs - Java
 
-This project demonstrates an Azure Functions application written in JavaScript that processes messages from Azure Event Hubs. It includes an Event Hub trigger function that reads messages from an input Event Hub, processes them, and sends the processed messages to an output Event Hub.
+This project demonstrates an Azure Functions application written in Java that processes messages from Azure Event Hubs. It includes an Event Hub trigger function that reads messages from an input Event Hub, processes them, and sends the processed messages to an output Event Hub.
 
 ## Features
 
 - **Event Hub Trigger**: Automatically processes messages from an input Event Hub
 - **Event Hub Output Binding**: Sends processed messages to an output Event Hub
-- **JavaScript**: Lightweight Azure Functions v4 programming model
+- **Java**: Azure Functions v4 programming model with Java annotations
 - **Infrastructure as Code**: Complete Bicep templates for Azure resources
 - **Azure Developer CLI**: Streamlined deployment with `azd`
 
@@ -38,7 +38,8 @@ Input Event Hub → Azure Function → Output Event Hub
 
 ## Prerequisites
 
-- [Node.js 22.x or later](https://nodejs.org/)
+- [Java 21 or later](https://learn.microsoft.com/java/openjdk/download)
+- [Apache Maven 3.8+](https://maven.apache.org/download.cgi)
 - [Azure Functions Core Tools v4](https://docs.microsoft.com/azure/azure-functions/functions-run-local)
 - [Azure Developer CLI (azd)](https://aka.ms/azd-install)
 - [Azure CLI](https://docs.microsoft.com/cli/azure/install-azure-cli)
@@ -49,21 +50,24 @@ Input Event Hub → Azure Function → Output Event Hub
 ```
 .
 ├── src/
-│   └── functions/
-│       ├── EventHubsTrigger.js     # Event Hub trigger function
-│       └── TimerTrigger.js         # Timer trigger to generate test messages
-├── infra/                          # Bicep infrastructure files
-│   ├── main.bicep                  # Main deployment template
-│   ├── resources.bicep             # Event Hub resources
-│   ├── functionapp.bicep           # Function App configuration
-│   ├── monitor.bicep               # Application Insights
-│   ├── storage.bicep               # Storage account
-│   ├── abbreviations.json          # Resource naming conventions
-│   └── main.parameters.json        # Deployment parameters
-├── package.json
+│   └── main/
+│       └── java/
+│           └── com/
+│               └── function/
+│                   ├── EventHubsTrigger.java   # Event Hub trigger function
+│                   └── TimerTrigger.java        # Timer trigger to generate test messages
+├── infra/                                       # Bicep infrastructure files
+│   ├── main.bicep                               # Main deployment template
+│   ├── app/
+│   │   ├── api.bicep                            # Function App configuration
+│   │   ├── eventhubs.bicep                      # Event Hub resources
+│   │   ├── rbac.bicep                           # Role assignments
+│   │   └── vnet.bicep                           # Virtual network
+│   ├── abbreviations.json                       # Resource naming conventions
+│   └── main.parameters.json                     # Deployment parameters
+├── pom.xml                                      # Maven build configuration
 ├── host.json
-├── local.settings.json
-└── azure.yaml                      # Azure Developer CLI configuration
+└── azure.yaml                                   # Azure Developer CLI configuration
 ```
 
 ## Function Logic
@@ -77,10 +81,10 @@ The `EventHubsTrigger` function:
 
 ## Local Development
 
-### 1. Install Dependencies
+### 1. Build the Project
 
 ```bash
-npm install
+mvn clean package
 ```
 
 ### 2. Configure Local Settings
@@ -92,7 +96,7 @@ Create or update `local.settings.json`:
   "IsEncrypted": false,
   "Values": {
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
-    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "FUNCTIONS_WORKER_RUNTIME": "java",
     "EventHubConnection__fullyQualifiedNamespace": "<your-eventhub-namespace>.servicebus.windows.net",
     "INPUT_EVENTHUB_NAME": "input-events",
     "OUTPUT_EVENTHUB_NAME": "output-events"
@@ -103,7 +107,8 @@ Create or update `local.settings.json`:
 ### 3. Run Locally
 
 ```bash
-npm start
+mvn clean package
+mvn azure-functions:run
 ```
 
 ## Deploy to Azure
@@ -121,8 +126,9 @@ npm start
    ```
    Enter an environment name (e.g., "dev").
 
-3. **Provision and deploy**:
+3. **Build and deploy**:
    ```bash
+   mvn clean package
    azd up
    ```
 
@@ -135,12 +141,13 @@ This command will:
 
 1. **Create Azure resources**:
    ```bash
-   az group create --name rg-eventhubs-javascript --location eastus
-   az deployment group create --resource-group rg-eventhubs-javascript --template-file infra/main.bicep
+   az group create --name rg-eventhubs-java --location eastus
+   az deployment group create --resource-group rg-eventhubs-java --template-file infra/main.bicep
    ```
 
 2. **Deploy function code**:
    ```bash
+   mvn clean package
    func azure functionapp publish <function-app-name>
    ```
 
@@ -151,12 +158,6 @@ This command will:
 Use Azure CLI to send test messages to the input Event Hub:
 
 ```bash
-# Install jq if not already installed (for JSON processing)
-# On Windows: choco install jq
-# On macOS: brew install jq
-# On Linux: sudo apt-get install jq
-
-# Send a test message
 az eventhubs eventhub message send \
   --namespace-name <your-namespace> \
   --eventhub-name input-events \

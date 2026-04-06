@@ -27,7 +27,7 @@ Write-Host "`nCreating/updating local.settings.json..." -ForegroundColor Yellow
     "IsEncrypted" = "false";
     "Values" = @{
         "AzureWebJobsStorage" = "UseDevelopmentStorage=true";
-        "FUNCTIONS_WORKER_RUNTIME" = "node";
+        "FUNCTIONS_WORKER_RUNTIME" = "java";
         "EventHubConnection__fullyQualifiedNamespace" = "$EventHubsNamespace";
         "INPUT_EVENTHUB_NAME" = "$InputEventHubName";
         "OUTPUT_EVENTHUB_NAME" = "$OutputEventHubName";

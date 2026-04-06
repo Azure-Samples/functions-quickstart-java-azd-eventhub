@@ -1,11 +1,12 @@
-name: eventhubs-javascript
+name: eventhubs-java
 metadata:
-  template: eventhubs-javascript@0.0.1-beta
+  template: eventhubs-java@0.0.1-beta
 services:
   api:
     project: .
-    language: js
+    language: java
     host: function
+    dist: ./target/azure-functions/eventhubs-java
 
 hooks:
   postprovision:
